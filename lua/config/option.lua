@@ -38,7 +38,7 @@ vim.opt.background = "dark"
 vim.opt.signcolumn = "yes"
 vim.opt.backspace = "indent,eol,start"
 vim.opt.colorcolumn = "125"
-vim.opt.showmode = false
+vim.opt.showmode = true -- TODO: change to false, after intalling theme
 
 -- fold setting
 vim.opt.foldmethod = "expr"
