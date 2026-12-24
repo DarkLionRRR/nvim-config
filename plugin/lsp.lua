@@ -1,28 +1,13 @@
-local caps = require("blink.cmp").get_lsp_capabilities({
-    textDocument = {
-        semanticTokens = {
-            multilineTokenSupport = true,
-        },
-    },
-})
-
 vim.lsp.config("*", {
     root_markers = { ".git" },
-    capabilities = caps,
-})
-
-vim.diagnostic.config({
-    virtual_text = true,
-    severity_sort = true,
 })
 
 vim.api.nvim_create_autocmd("LspAttach", {
-    group = vim.api.nvim_create_augroup("my.lsp", {}),
+    group = vim.api.nvim_create_augroup("my.lsp"),
     callback = function(ev)
         local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
-        local buf = ev.buf
         local map = function(mode, lhs, rhs)
-            vim.keymap.set(mode, lhs, rhs, { buffer = buf })
+            vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf })
         end
 
         map("n", "K", vim.lsp.buf.hover)
@@ -42,43 +27,36 @@ vim.api.nvim_create_autocmd("LspAttach", {
         if client:supports_method("textDocument/documentHighlight") then
             local highlight_augroup = vim.api.nvim_create_augroup("my.lsp.highlight", { clear = false })
             vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
-                buffer = buf,
+                buffer = ev.buf,
                 group = highlight_augroup,
                 callback = vim.lsp.buf.document_highlight,
             })
             vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
-                buffer = buf,
+                buffer = ev.buf,
                 group = highlight_augroup,
                 callback = vim.lsp.buf.clear_references,
+            })
+        end
+
+        if
+            not client:supports_method("textDocument/willSaveWaitUntil")
+            and client:supports_method("textDocument/formatting")
+        then
+            vim.api.nvim_create_autocmd("BufWritePre", {
+                group = vim.api.nvim_create_augroup("my.lsp", { clear = false }),
+                buffer = ev.buf,
+                callback = function()
+                    vim.lsp.buf.format({ bufnr = ev.buf, id = client.id, timeout_ms = 1000 })
+                end,
             })
         end
     end,
 })
 
-vim.filetype.add({
-    filename = {
-        ["docker-compose.yml"] = "yaml.docker-compose",
-        ["docker-compose.yaml"] = "yaml.docker-compose",
-        ["compose.yml"] = "yaml.docker-compose",
-        ["compose.yaml"] = "yaml.docker-compose",
-    },
-})
-
-local lsp_list = {
-    "lua_ls",
-    "stylua",
-    "phpantom_lsp",
-    "bashls",
-    "gopls",
-    "sqls",
-    "docker_language_server",
-    "yamlls",
-    "basedpyright",
-    "ruff",
-    "rust_analyzer",
-    "ts_ls",
-}
-
-for _, cfg in ipairs(lsp_list) do
-    vim.lsp.enable(cfg)
+local configs = {}
+for _, cfg in ipairs(vim.lsp.get_configs()) do
+    if cfg.name ~= "*" then
+        table.insert(configs, cfg.name)
+    end
 end
+vim.lsp.enable(configs)

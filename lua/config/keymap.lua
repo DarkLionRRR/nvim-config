@@ -11,8 +11,8 @@ map("n", "sh", "<C-w>h")
 map("n", "sl", "<C-w>l")
 
 map("n", "<leader>bd", vim.cmd.bdelete)
-map("n", "<leader>bh", vim.cmd.bprev)
-map("n", "<leader>bl", vim.cmd.bnext)
+map("n", "<leader>bp", vim.cmd.bprev)
+map("n", "<leader>bn", vim.cmd.bnext)
 
 map("x", ">", ">gv")
 map("x", "<", "<gv")
