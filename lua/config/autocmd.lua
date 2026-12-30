@@ -2,7 +2,7 @@ local autocmd = vim.api.nvim_create_autocmd
 
 autocmd("TextYankPost", {
     callback = function()
-        vim.hl.on_yank()
+        vim.hl.hl_op()
     end,
 })
 

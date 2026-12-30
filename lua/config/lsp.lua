@@ -77,6 +77,7 @@ local lsp_list = {
     "ruff",
     "rust_analyzer",
     "ts_ls",
+    "clangd",
 }
 
 for _, cfg in ipairs(lsp_list) do
